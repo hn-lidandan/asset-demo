@@ -26,6 +26,11 @@ data-permission:
   enabled: true
   service-url: http://localhost:8081/data-auth-center/data-permissions/context
   client-app: asset-demo
+  sql:
+    enabled: true
+  field-mask:
+    enabled: true
+
 
   cache:
     expire-seconds: 60

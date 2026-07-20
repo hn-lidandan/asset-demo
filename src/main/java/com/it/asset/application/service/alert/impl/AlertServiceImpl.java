@@ -12,12 +12,17 @@ import com.it.asset.infra.persistence.AlertMapper;
 import com.it.asset.infra.persistence.AlertPO;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.com.it.permission.context.DataPermissionSceneHolder;
 import org.com.it.permission.context.PermissionContextHolder;
+import org.com.it.permission.exception.PermissionDeniedException;
+import org.com.it.permission.masking.FieldPolicyMatcher;
+import org.com.it.permission.masking.MaskRules;
+import org.com.it.permission.model.FieldPolicy;
 import org.com.it.permission.model.PermissionContext;
+import org.com.it.permission.model.PermissionType;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 
@@ -28,7 +33,6 @@ public class AlertServiceImpl implements AlertService {
     @Resource
     private AlertMapper alertMapper;
 
-
     @Override
     public AlertPageVo<AlertVo> getAlertLise(AlertQueryDto queryDto) {
 
@@ -37,50 +41,12 @@ public class AlertServiceImpl implements AlertService {
         String alertSeverity = queryDto.getAlertSeverity();
         String alertObject = queryDto.getAlertObject();
         String alertStatus = StringUtils.isNotBlank(queryDto.getStatus()) ? queryDto.getStatus() : "";
-//        switch (alertStatus) {
-//            case "CLOSED":
-//                alertStatus = AlertState.CLOSED.getDesc();
-//                break;
-//            case "TO_BE_CLOSED":
-//                alertStatus = AlertState.TO_BE_CLOSED.getDesc();
-//                break;
-//            default:
-//                break;
-//        }
-
-//        if (StringUtils.isNotBlank(alertSeverity)) {
-//            alertStatus = AlertState.TO_BE_CLOSED.getDesc();
-//        }
-
-
-        // 获取正确的 assetTypes
-//        String assetType = queryDto.getAssetType();
-//        List<String> assetTypes = StringUtils.isNotEmpty(assetType)
-//                ? resService.parseAssetTypeCondition(assetType)
-//                : new ArrayList<>();
 
         // 构建查询条件
         LambdaQueryWrapper<AlertPO> lqw = new LambdaQueryWrapper<AlertPO>()
                 .eq(StringUtils.isNotBlank(alertSeverity), AlertPO::getSeverity, alertSeverity)
                 .eq(StringUtils.isNotBlank(alertStatus), AlertPO::getAlertStatus, alertStatus)
                 .eq(StringUtils.isNotBlank(alertObject), AlertPO::getAlertObject, alertObject);
-
-//        if (assetTypes != null && !assetTypes.isEmpty()) {
-//            lqw.in(AlertPO::getAssetType, assetTypes);
-//        } else if (StringUtils.isNotBlank(assetType)) {
-//            lqw.eq(AlertPO::getAssetType, assetType);
-//        }
-
-        Date startTime = queryDto.getStartTime();
-        Date endTime = queryDto.getEndTime();
-        String nodeId = queryDto.getNodeId();
-
-        String tempLocalArea = queryDto.getLocalArea();
-//        LocalAreaDto localAreaDto = buildLocalArea(tempLocalArea);
-//        lqw.eq(StringUtils.isNotBlank(localAreaDto.getAreaGroup()), AlertPO::getAreaGroup, localAreaDto.getAreaGroup())
-//                .eq(localAreaDto.getLocalArea() != null, AlertPO::getLocalArea, localAreaDto.getLocalArea())
-//                .eq(StringUtils.isNotBlank(nodeId), AlertPO::getNodeId, nodeId)
-//                .between(startTime != null && endTime != null, AlertPO::getCreateTime, startTime, endTime);
 
         switch (queryDto.getSort()) {
             case "desc":
@@ -119,17 +85,18 @@ public class AlertServiceImpl implements AlertService {
             alertVo.setSeverity(alertPO.getSeverity());
             alertVo.setAlertName(alertPO.getDescription());
             alertVo.setFingerprint(alertPO.getFingerprint());
-//            alertVo.setAlertType(getDirectoryByAssetType(alertPO.getAssetType()));
             alertVo.setAlertObject(alertPO.getAlertObject());
             alertVo.setAlertStatus(alertPO.getAlertStatus());
-//            alertVo.setLocalArea(alertPO.getAreaGroup() + ":" + localAreaConvert(alertPO.getLocalArea()));
             alertVo.setResponder(alertPO.getResponder());
-//            alertVo.setDuration(calculateDuration(alertPO.getCreateTime(), alertPO.getUpdateTime()));
             alertVo.setAssetType(alertPO.getAssetType());
             alertVo.setNodeId(alertPO.getNodeId());
             alertVo.setNodeName(alertPO.getNodeName());
             alertVo.setCreateTime(alertPO.getCreateTime());
             alertVo.setUpdateTime(alertPO.getUpdateTime());
+            alertVo.setPhone(alertPO.getPhone());
+            alertVo.setEmail(alertPO.getEmail());
+            alertVo.setTenantId(alertPO.getTenantId());
+            alertVo.setDeptId(alertPO.getDeptId());
             alertVos.add(alertVo);
         }
         alertPageVo.setItems(alertVos);

@@ -2,6 +2,7 @@ package com.it.asset.application.vo.alert;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import org.com.it.permission.masking.PermissionField;
 
 import java.util.Date;
 
@@ -56,6 +57,20 @@ public class AlertVo {
 
     @Schema(description = "更新时间")
     private Date updateTime;
+
+    @Schema(description = "租户ID")
+    private String tenantId;
+
+    @Schema(description = "部门ID")
+    private String deptId;
+
+    @PermissionField("phone")
+    @Schema(description = "手机号")
+    private String phone;
+
+    @PermissionField("email")
+    @Schema(description = "邮箱")
+    private String email;
 
 
 }

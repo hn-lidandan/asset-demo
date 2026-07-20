@@ -48,6 +48,10 @@ public class AlertRecordPO implements Serializable {
     @TableField("alert_message")
     private String alertMessage;
 
+    /** 原始日志 */
+    @TableField("raw_log")
+    private String rawLog;
+
     /** 告警规则 */
     @TableField("alert_rule")
     private String alertRule;

@@ -3,6 +3,7 @@ package com.it.asset.infra.persistence;
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.com.it.permission.masking.PermissionField;
 
 import java.io.Serializable;
 import java.util.Date;
@@ -115,6 +116,14 @@ public class AlertPO implements Serializable {
     /** 处置负责人id */
     @TableField("responder_id")
     private String responderId;
+
+    /** 手机号 */
+    @TableField("phone")
+    private String phone;
+
+    /** 邮箱 */
+    @TableField("email")
+    private String email;
 
     /** 租户id */
     @TableField("tenant_id")
